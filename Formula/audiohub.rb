@@ -1,9 +1,9 @@
 class Audiohub < Formula
   desc "Menu bar audio router: virtual devices, per-app routing and per-output EQ"
   homepage "https://github.com/bullockrm/audiohub"
-  url "https://codeload.github.com/bullockrm/audiohub/tar.gz/refs/tags/v1.0.0"
-  version "1.0.0"
-  sha256 "f1d4457c064c7c1c3437bcb84b7d566d01c2c36b3e1755b9b2977f271603d609"
+  url "https://codeload.github.com/bullockrm/audiohub/tar.gz/refs/tags/v1.0.1"
+  version "1.0.1"
+  sha256 "a6b7ddcbc6f24d1ba8a3a98fb0721450e90fd6518809ceb263fc697718e9294d"
   license "MIT"
   head "https://github.com/bullockrm/audiohub.git", branch: "main"
 
@@ -13,19 +13,23 @@ class Audiohub < Formula
     # Built with the Command Line Tools; signed ad hoc on this Mac, so Gatekeeper never quarantines it.
     system "make", "app", "SIGN=-", "VERSION=#{version}", "SWIFTFLAGS=--disable-sandbox"
     prefix.install "build/AudioHub.app"
+
+    # Homebrew may not write to /Applications or /Library; audiohub-setup does those steps afterwards.
+    libexec.install "scripts/install_driver.sh", "scripts/uninstall_driver.sh"
+    inreplace "scripts/homebrew/audiohub-setup", "@OPT_PREFIX@", opt_prefix
+    bin.install "scripts/homebrew/audiohub-setup"
   end
 
   def caveats
     <<~EOS
-      To finish installing AudioHub:
-        1. Put it in Applications:
-             ln -sfn #{opt_prefix}/AudioHub.app /Applications/AudioHub.app
-        2. Open AudioHub (menu bar), go to Setup and click "Install driver…".
-           It asks for your password and restarts the macOS audio service.
-        3. Allow Microphone and System Audio Recording when macOS asks.
+      To finish installing, run:
+        audiohub-setup
 
-      AudioHub is signed ad hoc, so macOS asks for those permissions again after each upgrade.
-      After `brew upgrade audiohub`, reinstall the driver from Setup if AudioHub says it changed.
+      It puts AudioHub in Applications, installs the audio driver (asks for your password and
+      restarts the macOS audio service) and opens AudioHub in the menu bar.
+      Run it again after each `brew upgrade audiohub`.
+
+      To remove AudioHub: audiohub-setup --uninstall && brew uninstall audiohub
     EOS
   end
 
@@ -33,5 +37,7 @@ class Audiohub < Formula
     app = prefix/"AudioHub.app"
     assert_path_exists app/"Contents/Resources/AudioHubLoopback.driver"
     system "codesign", "--verify", "--deep", "--strict", app
+    assert_match "audiohub-setup", shell_output("#{bin}/audiohub-setup --help")
+    refute_match "@OPT_PREFIX@", (bin/"audiohub-setup").read
   end
 end

@@ -9,12 +9,12 @@ Source and documentation: [bullockrm/audiohub](https://github.com/bullockrm/audi
 
 ```sh
 brew install bullockrm/tap/audiohub
-ln -sfn "$(brew --prefix)/opt/audiohub/AudioHub.app" /Applications/AudioHub.app
-open /Applications/AudioHub.app
+audiohub-setup
 ```
 
-Then open AudioHub's **Setup** tab and click **Install driver…**. Homebrew builds AudioHub from source on your Mac
-(about a minute, Command Line Tools only).
+Homebrew builds AudioHub from source on your Mac (about a minute, Command Line Tools only). `audiohub-setup` puts it
+in Applications, installs the audio driver (asks for your password) and opens it in the menu bar. Run it again after
+`brew upgrade audiohub`. To remove: `audiohub-setup --uninstall && brew uninstall audiohub`.
 
 ## Updating a formula (maintainer notes)
 
