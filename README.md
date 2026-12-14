@@ -1,20 +1,23 @@
-# Bullockrm Tap
+# bullockrm/tap
 
-## How do I install packages?
+Homebrew formulae by [bullockrm](https://github.com/bullockrm).
 
-`brew install bullockrm/tap/<package>`
+## AudioHub
 
-You can also run `brew tap bullockrm/tap` and then install by name.
-If a formula and a cask share a name, use `brew install --cask` to select the cask.
+A macOS menu bar app for routing audio: virtual devices, per-app routing and a parametric EQ on every output.
+Source and documentation: [bullockrm/audiohub](https://github.com/bullockrm/audiohub).
 
-Or, in a `brew bundle` `Brewfile`:
-
-```ruby
-tap "bullockrm/tap"
-brew "<formula>"
-cask "<cask>"
+```sh
+brew install bullockrm/tap/audiohub
+ln -sfn "$(brew --prefix)/opt/audiohub/AudioHub.app" /Applications/AudioHub.app
+open /Applications/AudioHub.app
 ```
 
-## Documentation
+Then open AudioHub's **Setup** tab and click **Install driver…**. Homebrew builds AudioHub from source on your Mac
+(about a minute, Command Line Tools only).
 
-`brew help`, `man brew` or check [Homebrew's documentation](https://docs.brew.sh).
+## Updating a formula (maintainer notes)
+
+1. Tag a release in the app repo, e.g. `git tag -a v1.0.1 -m "AudioHub 1.0.1" && git push origin v1.0.1`.
+2. Get the checksum: `curl -sL https://codeload.github.com/bullockrm/audiohub/tar.gz/refs/tags/v1.0.1 | shasum -a 256`.
+3. Update `url`, `version` and `sha256` in `Formula/audiohub.rb`, commit and push.
